@@ -1,2 +1,13 @@
+[project]
+name = "cinescope"
+version = "2.0.0"
+requires-python = "~=3.12.0"
+dependencies = [
+    "fastapi==0.162.5",
+    "uvicorn==0.40.0",
+    "numpy==2.4.6",
+    "pandas==3.0.3",
+]
+
 [tool.vercel]
 entrypoint = "api_service.api:app"

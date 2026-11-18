@@ -64,11 +64,19 @@ select,input {padding:9px 11px;border:1px solid #cfcfe0;background:#fff;border-r
 .controls > label:first-child {margin-top:0}
 .controls select,.controls input,.controls .primary {width:100%}
 .controls .primary {margin-top:20px}
-.result-filters {min-inline-size:0;margin:20px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--line)}
-.result-filters legend {padding:0 10px 0 0;font-size:15px;font-weight:750}
-.result-filter-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
-.result-filter-fields label {display:block;font-size:13px;font-weight:700;margin-bottom:6px}
-.result-filter-fields select {width:100%}
+.movie-picker > label:first-child {margin-top:0}
+.movie-select {position:relative;min-width:0}
+.movie-trigger {width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:9px 11px;border:1px solid #cfcfe0;background:white;border-radius:7px;cursor:pointer}
+.movie-trigger > span:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movie-trigger[aria-expanded="true"] {border-color:var(--indigo)}
+.movie-popup {position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:10;background:white;border:1px solid #cfcfe0;border-radius:8px;box-shadow:0 10px 28px #20203820;overflow:hidden}
+.movie-options {max-height:264px;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none}
+.movie-option {left:0;right:0;padding:12px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.movie-option.active {background:#edecff;color:var(--indigo-dark)}
+.movie-option[aria-selected="true"] {font-weight:750}
+.movie-message {padding:12px;font-size:13px;line-height:1.5}
+.movie-message button {margin-top:8px;background:white;border:1px solid var(--line);border-radius:5px;padding:5px 9px;cursor:pointer}
+.movie-count {margin-top:9px;color:var(--muted);font-size:12px}
 .empty,.error {color:var(--muted);padding:16px 0;line-height:1.5}
 .error {color:#a02743}
 .chart {display:grid;gap:12px;margin:22px 0 4px}

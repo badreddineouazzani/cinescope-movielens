@@ -1,0 +1,13 @@
+{
+  "dataset": "MovieLens 32M",
+  "archive_md5": "d472be332d4daa821edc399621853b57",
+  "split": "80/20 chronologique par utilisateur (timestamp, movie_id pour départager les égalités)",
+  "sampled_users": 1000,
+  "eligible_users": 975,
+  "random_seed": 42,
+  "training_ratings": 25520897,
+  "test_ratings": 6479307,
+  "relevant_rating": 4,
+  "k": 10,
+  "summary_source": "train_summary.csv : toutes les notes du jeu d’apprentissage uniquement"
+}

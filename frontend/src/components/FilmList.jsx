@@ -6,7 +6,7 @@ const genres = {
   Comedy: "Comédie", Crime: "Policier", Documentary: "Documentaire", Drama: "Drame",
   Fantasy: "Fantastique", Film_Noir: "Film noir", Horror: "Horreur", Musical: "Comédie musicale",
   Mystery: "Mystère", Romance: "Romance", Sci_Fi: "Science-fiction", Thriller: "Thriller",
-  War: "Guerre", Western: "Western", unknown: "Genre inconnu"
+  War: "Guerre", Western: "Western", IMAX: "IMAX", unknown: "Genre inconnu"
 };
 
 export function genreLabel(value) {

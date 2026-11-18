@@ -8,7 +8,7 @@ export function Discover({ stats, error }) {
   return <section>
     <div className="hero">
       <div className="hero-content">
-        <span className="dataset-tag">MovieLens 100K</span>
+        <span className="dataset-tag">MovieLens 32M</span>
         <h1>Quel film regarder<br /><em>ce soir&nbsp;?</em></h1>
         <p>Explorez les films les mieux notés ou trouvez des titres proches de vos favoris.</p>
         <a className="primary" href="#recommandations">Trouver un film <span aria-hidden="true">→</span></a>
@@ -16,7 +16,7 @@ export function Discover({ stats, error }) {
       <div className="hero-photo" role="img" aria-label="Salle de cinéma aux fauteuils rouges" />
     </div>
     <dl className="stats" aria-label="Chiffres du catalogue">
-      {[["movies", "Films"], ["ratings", "Notes"], ["users", "Utilisateurs"]].map(([key, label]) =>
+      {[["visible_movies", "Films"], ["ratings", "Notes"], ["users", "Utilisateurs"]].map(([key, label]) =>
         <div key={key}><dt>{label}</dt><dd>{stats ? number.format(stats[key]) : "—"}</dd></div>)}
     </dl>
     {error && <p className="error" role="status">{error}</p>}

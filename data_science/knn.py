@@ -32,7 +32,7 @@ class MovieKNN:
         candidates = shared > 0
         genre_distance = 1 - shared[candidates] / union[candidates]
         year_distance = self._difference(self.years, position, 30)
-        rating_distance = self._difference(self.average, position, 4)
+        rating_distance = self._difference(self.average, position, 4.5)
         vote_distance = self._difference(self.log_votes, position, self.vote_scale)
         distances = (
             0.60 * genre_distance

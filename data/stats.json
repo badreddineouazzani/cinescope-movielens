@@ -1,0 +1,53 @@
+{
+  "dataset": "MovieLens 32M",
+  "movies": 87585,
+  "ratings": 32000204,
+  "users": 200948,
+  "train": 25520897,
+  "test": 6479307,
+  "removed_ratings": 0,
+  "archive_md5": "d472be332d4daa821edc399621853b57",
+  "split": "80/20 chronologique par utilisateur (timestamp, movie_id pour d\u00e9partager les \u00e9galit\u00e9s)",
+  "distribution": [
+    {
+      "rating": 0.5,
+      "count": 525132
+    },
+    {
+      "rating": 1.0,
+      "count": 946675
+    },
+    {
+      "rating": 1.5,
+      "count": 531063
+    },
+    {
+      "rating": 2.0,
+      "count": 2028622
+    },
+    {
+      "rating": 2.5,
+      "count": 1685386
+    },
+    {
+      "rating": 3.0,
+      "count": 6054990
+    },
+    {
+      "rating": 3.5,
+      "count": 4290105
+    },
+    {
+      "rating": 4.0,
+      "count": 8367654
+    },
+    {
+      "rating": 4.5,
+      "count": 2974000
+    },
+    {
+      "rating": 5.0,
+      "count": 4596577
+    }
+  ]
+}

@@ -1,4 +1,8 @@
-data/
+data/*
+!data/movies.csv
+!data/movie_summary.csv
+!data/stats.json
+!data/README.txt
 .venv/
 .git/
 **/__pycache__/

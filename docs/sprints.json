@@ -39,7 +39,7 @@
     "tasks": [
       "T3.1 Contrôler les valeurs manquantes et les identifiants (0,5 h)",
       "T3.2 Supprimer les doublons utilisateur-film (0,5 h)",
-      "T3.3 Construire les genres à partir des 19 indicateurs (1 h)",
+      "T3.3 Normaliser les genres textuels de MovieLens 32M (1 h)",
       "T3.4 Convertir les dates et exporter les CSV nettoyés (1 h)"
     ]
   },
@@ -93,7 +93,7 @@
     "importance": 8,
     "sprint": 2,
     "tasks": [
-      "T9.1 Charger le découpage officiel train/test (0,5 h)",
+      "T9.1 Charger le découpage chronologique local train/test (0,5 h)",
       "T9.2 Calculer Precision@10 pour le KNN et le Top films (1,5 h)",
       "T9.3 Comparer aux références et interpréter les résultats (1 h)"
     ]
@@ -119,9 +119,9 @@
     "sp": 3,
     "sprint": 3,
     "tasks": [
-      "Partager la lecture de l’archive entre le script local et FastAPI",
+      "Préparer l’archive locale 32M par blocs et charger ses statistiques dans FastAPI",
       "Vérifier le nettoyage des notes et des identifiants",
-      "Vérifier les quatre exports CSV et le découpage officiel 80/20"
+      "Vérifier les exports locaux et le découpage chronologique 80/20 par utilisateur"
     ]
   },
   {
@@ -156,7 +156,7 @@
     "sp": 2,
     "sprint": 3,
     "tasks": [
-      "Publier le code dans un dépôt GitHub privé et créer un tag de version",
+      "Publier le code dans un dépôt GitHub public et créer un tag de version",
       "Préparer et vérifier le déploiement FastAPI sur Vercel",
       "Documenter les commandes de reproduction et de démo"
     ]
