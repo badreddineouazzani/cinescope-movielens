@@ -1,196 +1,73 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchApi } from "../api";
+import { formatNumber } from "../format";
 
-const pageSize = 100;
-const rowHeight = 44;
-const listHeight = 264;
-const overscan = 3;
+const PAGE_SIZE = 100;    // titres chargés à la fois
+const TYPING_DELAY = 150; // attente (ms) après une frappe avant d'interroger l'API
 
+// Recherche un film par titre. Le catalogue est trop grand pour être chargé d'un coup :
+// l'API renvoie 100 titres, et « Afficher plus » demande les 100 suivants.
 export default function MoviePicker({ value, onChange }) {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const [search, setSearch] = useState({ query: null, films: [], total: 0, loading: true, error: null });
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [scrollTop, setScrollTop] = useState(0);
-  const root = useRef(null);
-  const list = useRef(null);
-  const trigger = useRef(null);
-  const nextRequest = useRef(null);
-  const ready = search.query === query;
-  const films = ready ? search.films : [];
-  const hasMore = ready && films.length < search.total;
-  const start = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
-  const end = Math.min(films.length, start + Math.ceil(listHeight / rowHeight) + overscan * 2);
+  const [page, setPage] = useState(0);
+  const [attempt, setAttempt] = useState(0); // augmente quand on clique sur « Réessayer »
+  const [films, setFilms] = useState([]);
+  const [total, setTotal] = useState(null);  // null tant que la recherche n'a pas répondu
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    nextRequest.current?.abort();
-    nextRequest.current = null;
-    const timer = setTimeout(() => {
-      setSearch({ query, films: [], total: 0, loading: true, error: null });
-      fetchApi("movies", { q: query, limit: pageSize, offset: 0 }, controller.signal).then(result => {
-        if (!controller.signal.aborted) {
-          setSearch({ query, films: result.movies, total: result.total, loading: false, error: null });
-        }
-      }).catch(error => {
-        if (!controller.signal.aborted) {
-          setSearch({ query, films: [], total: 0, loading: false, error: error.message });
-        }
-      });
-    }, 150);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-      nextRequest.current?.abort();
-    };
-  }, [query, retry]);
-
-  useEffect(() => {
-    if (!open) return;
-    function dismiss(event) {
-      if (!root.current?.contains(event.target)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open || !list.current) return;
-    const top = activeIndex * rowHeight;
-    if (top < list.current.scrollTop) list.current.scrollTop = top;
-    else if (top + rowHeight > list.current.scrollTop + listHeight) {
-      list.current.scrollTop = top + rowHeight - listHeight;
-    }
-  }, [activeIndex, open]);
-
-  async function loadMore(retrying = false) {
-    if (!hasMore || search.loading || nextRequest.current || (search.error && !retrying)) return false;
-    const controller = new AbortController();
-    nextRequest.current = controller;
-    const requestedQuery = query;
-    setSearch(previous => ({ ...previous, loading: true, error: null }));
-    try {
-      const result = await fetchApi("movies", {
-        q: requestedQuery, limit: pageSize, offset: films.length,
-      }, controller.signal);
-      if (controller.signal.aborted) return false;
-      setSearch(previous => previous.query === requestedQuery ? {
-        ...previous, films: [...previous.films, ...result.movies],
-        total: result.total, loading: false, error: null,
-      } : previous);
-      return true;
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setSearch(previous => previous.query === requestedQuery
-          ? { ...previous, loading: false, error: error.message } : previous);
+    const timer = setTimeout(async () => {
+      try {
+        const params = { q: query, limit: PAGE_SIZE, offset: page * PAGE_SIZE };
+        const result = await fetchApi("movies", params, controller.signal);
+        // La première page remplace la liste, les suivantes s'ajoutent à la fin.
+        setFilms(previous => page === 0 ? result.movies : [...previous, ...result.movies]);
+        setTotal(result.total);
+      } catch (problem) {
+        if (!controller.signal.aborted) setError(problem.message);
       }
-      return false;
-    } finally {
-      if (nextRequest.current === controller) nextRequest.current = null;
-    }
+    }, TYPING_DELAY);
+    // Une nouvelle recherche annule la précédente, pour ne pas mélanger les résultats.
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query, page, attempt]);
+
+  function search(text) {
+    setQuery(text);
+    setPage(0);
+    setFilms([]);
+    setTotal(null);
+    setError(null);
+    onChange(null);
   }
 
-  function choose(film) {
-    onChange(film);
-    setOpen(false);
-    trigger.current?.focus();
+  function retry() {
+    setError(null);
+    setAttempt(attempt + 1);
   }
 
-  function toggle() {
-    if (!open) setActiveIndex(Math.max(0, films.findIndex(film => film.id === value?.id)));
-    setOpen(!open);
-  }
+  let status = "Recherche…";
+  if (total !== null) status = `${formatNumber(total)} film${total > 1 ? "s" : ""}`;
+  else if (error) status = "Catalogue indisponible";
 
-  function keyDown(event) {
-    if (["ArrowDown", "ArrowUp", "Home", "End", "Enter", " ", "Escape"].includes(event.key)) {
-      event.preventDefault();
-    }
-    if (event.key === "Escape" || event.key === "Tab") {
-      setOpen(false);
-      return;
-    }
-    if (!open && ["ArrowDown", "ArrowUp", "Enter", " ", "Home", "End"].includes(event.key)) {
-      setActiveIndex(event.key === "End" ? Math.max(0, films.length - 1)
-        : Math.max(0, films.findIndex(film => film.id === value?.id)));
-      setOpen(true);
-      return;
-    }
-    if (!open) return;
-    if (event.key === "ArrowDown") {
-      if (activeIndex < films.length - 1) setActiveIndex(activeIndex + 1);
-      else if (hasMore) loadMore().then(loaded => { if (loaded) setActiveIndex(activeIndex + 1); });
-    } else if (event.key === "ArrowUp") setActiveIndex(Math.max(0, activeIndex - 1));
-    else if (event.key === "Home") setActiveIndex(0);
-    else if (event.key === "End") setActiveIndex(Math.max(0, films.length - 1));
-    else if (["Enter", " "].includes(event.key) && films[activeIndex]) choose(films[activeIndex]);
-  }
-
-  function scroll(event) {
-    const element = event.currentTarget;
-    setScrollTop(element.scrollTop);
-    if (element.scrollHeight - element.scrollTop - element.clientHeight < rowHeight * 3) loadMore();
-  }
-
-  return <div className="movie-picker" ref={root} onBlur={event => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-  }}>
+  return <div className="movie-picker">
     <label htmlFor="query">Rechercher par titre</label>
     <input id="query" type="search" placeholder="Rechercher un film…" autoComplete="off"
-      maxLength={120} value={query} onKeyDown={event => {
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
-          setActiveIndex(0);
-          setOpen(true);
-          trigger.current?.focus();
-        } else if (event.key === "Escape") setOpen(false);
-      }} onChange={event => {
-        setQuery(event.target.value);
-        onChange(null);
-        setActiveIndex(0);
-        setScrollTop(0);
-        if (list.current) list.current.scrollTop = 0;
-        setOpen(true);
-      }} />
-    <label id="film-label" htmlFor="film">Film</label>
-    <div className="movie-select">
-      <button id="film" ref={trigger} type="button" className="movie-trigger" role="combobox"
-        aria-labelledby="film-label film-value" aria-expanded={open} aria-controls="film-listbox"
-        aria-haspopup="listbox" aria-required="true"
-        aria-activedescendant={open && films[activeIndex] && activeIndex >= start && activeIndex < end
-          ? `film-option-${films[activeIndex].id}` : undefined}
-        onClick={toggle} onKeyDown={keyDown}>
-        <span id="film-value">{value?.title ?? "Choisissez un film"}</span>
-        <span aria-hidden="true">⌄</span>
-      </button>
-      {open && <div className="movie-popup">
-        <div id="film-listbox" role="listbox" aria-labelledby="film-label" ref={list}
-          className="movie-options" aria-busy={!ready || search.loading} onScroll={scroll}>
-          <div style={{ height: films.length * rowHeight, position: "relative" }}>
-            {films.slice(start, end).map((film, index) => <div key={film.id}
-              id={`film-option-${film.id}`} role="option" aria-selected={value?.id === film.id}
-              aria-posinset={start + index + 1} aria-setsize={search.total} title={film.title}
-              className={`movie-option${activeIndex === start + index ? " active" : ""}`}
-              style={{ position: "absolute", top: (start + index) * rowHeight, height: rowHeight }}
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => choose(film)} onMouseMove={() => setActiveIndex(start + index)}>
-              {film.title}
-            </div>)}
-          </div>
-          {(!ready || search.loading) && <p className="movie-message" role="status">Chargement…</p>}
-          {ready && !search.loading && !films.length && !search.error
-            && <p className="movie-message" role="status">Aucun film trouvé</p>}
-        </div>
-        {ready && search.error && <div className="movie-message error" role="alert">
-          <p>{search.error}</p>
-          <button type="button" onClick={() => films.length ? loadMore(true) : setRetry(retry + 1)}>
-            Réessayer
-          </button>
-        </div>}
-      </div>}
-    </div>
-    <p className="movie-count" role="status">{!ready || (search.loading && !films.length)
-      ? "Recherche…" : search.error && !films.length ? "Catalogue indisponible"
-        : `${search.total.toLocaleString("fr-FR")} film${search.total === 1 ? "" : "s"}`}</p>
+      maxLength={120} value={query} onChange={event => search(event.target.value)} />
+
+    <ul className="movie-options" aria-label="Films trouvés">
+      {films.map(film => <li key={film.id}>
+        <button type="button" className="movie-option" title={film.title}
+          aria-pressed={film.id === value?.id} onClick={() => onChange(film)}>{film.title}</button>
+      </li>)}
+      {!error && films.length < total && <li>
+        <button type="button" className="movie-more"
+          onClick={() => setPage(Math.floor(films.length / PAGE_SIZE))}>Afficher plus</button>
+      </li>}
+    </ul>
+    {error && <p className="error" role="alert">
+      {error} <button type="button" className="movie-more" onClick={retry}>Réessayer</button>
+    </p>}
+    <p className="movie-count" role="status">{status}</p>
   </div>;
 }

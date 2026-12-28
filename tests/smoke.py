@@ -53,17 +53,8 @@ def smoke(base):
     assert all(row["title"][0].isalpha() for row in rows)
     toy_genres = set(next(row["genres"] for row in toy_story if row["id"] == 1))
     assert all(toy_genres.intersection(row["genres"]) for row in rows)
-    filters = get("/api/recommendation-filters")
-    assert "Comedy" in filters["genres"] and 1980 in filters["decades"]
-    filtered = get("/api/recommendations", movie_id=1, genre="Comedy", decade=1980)["movies"]
-    assert len(filtered) == 10
-    assert all("Comedy" in row["genres"] and any(f"({year})" in row["title"]
-               for year in range(1980, 1990)) for row in filtered)
-    assert {row["id"] for row in filtered} - {row["id"] for row in rows}
-    assert get("/api/recommendations", movie_id=1, decade=1800)["movies"] == []
     for params, expected in [
-        ({}, 422), ({"movie_id": 2_000_000_000}, 404), ({"movie_id": 1, "decade": 1985}, 422),
-        ({"movie_id": 1, "genre": "Inconnu"}, 422),
+        ({}, 422), ({"movie_id": 2_000_000_000}, 404),
     ]:
         try:
             get("/api/recommendations", **params)
@@ -74,8 +65,7 @@ def smoke(base):
 
     routes = get("/openapi.json")["paths"]
     recommendation = routes["/api/recommendations"]["get"]
-    assert {parameter["name"] for parameter in recommendation["parameters"]} == {"movie_id", "limit", "genre", "decade"}
-    assert "/api/evaluation" not in routes
+    assert {parameter["name"] for parameter in recommendation["parameters"]} == {"movie_id", "limit"}
     print("CinéScope : catalogue, recherche, recommandations par titre et OpenAPI vérifiés.")
 
 

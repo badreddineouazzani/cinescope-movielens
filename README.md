@@ -40,15 +40,15 @@ L’interface reprend le quadrillage clair et les accents indigo et jaune visibl
 | Fichier | Rôle |
 | --- | --- |
 | [frontend/src/main.jsx](frontend/src/main.jsx) | Point d’entrée React et navigation |
-| [frontend/src/components/Recommendations.jsx](frontend/src/components/Recommendations.jsx) | Résultats des recommandations |
-| [frontend/src/components/MoviePicker.jsx](frontend/src/components/MoviePicker.jsx) | Recherche, chargement progressif au défilement et sélection clavier |
-| [frontend/src/api.js](frontend/src/api.js) | Requêtes HTTP du frontend vers FastAPI |
-| [api_service/api.py](api_service/api.py) | Routes FastAPI, validation des paramètres et réponses JSON |
-| [api_service/recommendation_filters.py](api_service/recommendation_filters.py) | Filtrage des suggestions par genre et décennie avant la limite de résultats |
+| [frontend/src/api.js](frontend/src/api.js) | Requêtes du frontend vers FastAPI |
+| [frontend/src/format.js](frontend/src/format.js) | Nombres et genres affichés en français |
+| [frontend/src/components/](frontend/src/components/) | Pages Découvrir, Recommandations et Analyse, liste de films et recherche par titre |
+| [api_service/api.py](api_service/api.py) | Routes FastAPI et validation des paramètres |
+| [api_service/catalog.py](api_service/catalog.py) | Catalogue en mémoire : recherche, Top films, titres affichés et recommandations |
 | [data_science/knn.py](data_science/knn.py) | K plus proches voisins selon le genre, l’année, la note et le nombre de votes |
 | [data_science/prepare.py](data_science/prepare.py) | Vérification des checksums et préparation des CSV par blocs |
 | [data_science/cleaning.py](data_science/cleaning.py) | Suppression des doublons, validation des notes et des identifiants |
-| [data_science/storage.py](data_science/storage.py) | Lecture des tables locales et des profils sélectionnés pour le test |
+| [data_science/storage.py](data_science/storage.py) | Lecture des tables locales et des notes des utilisateurs évalués |
 | [data_science/evaluate.py](data_science/evaluate.py) | Calcul de Precision@10, réutilisable depuis Python et Jupyter |
 | [notebooks/Sprint_1_Analyse.ipynb](notebooks/Sprint_1_Analyse.ipynb) | Exploration du catalogue et des notes |
 | [notebooks/Sprint_2_Evaluation.ipynb](notebooks/Sprint_2_Evaluation.ipynb) | Présentation du protocole et des résultats du Sprint 2 |
@@ -58,7 +58,7 @@ Pour développer avec le rechargement React, gardez FastAPI sur le port 8765 et 
 
 ## Moteur de recommandation
 
-Le serveur utilise **KNN (K plus proches voisins)**. Il compare les films qui partagent au moins un genre avec le titre choisi. La distance combine les genres (60 %), l’année de sortie (15 %), la note moyenne (15 %) et le nombre de votes (10 %). Le nombre de votes passe sur une échelle logarithmique pour atténuer les écarts entre les films. Le moteur renvoie jusqu’à dix voisins après application des filtres. L’évaluation figure dans [le rapport](docs/RAPPORT.md).
+Le serveur utilise **KNN (K plus proches voisins)**. Il compare les films qui partagent au moins un genre avec le titre choisi. La distance combine les genres (60 %), l’année de sortie (15 %), la note moyenne (15 %) et le nombre de votes (10 %). Le nombre de votes passe sur une échelle logarithmique pour atténuer les écarts entre les films. Le moteur renvoie jusqu’à dix voisins. L’évaluation figure dans [le rapport](docs/RAPPORT.md).
 
 ## Évaluation du Sprint 2
 
@@ -69,7 +69,7 @@ Pour relancer le même calcul dans le terminal et actualiser `artifacts/metrique
 ## Parcours de démonstration
 
 1. **Découvrir** — afficher les films les mieux notés et modifier le seuil de votes.
-2. **Recommandations** — le champ de recherche commence vide. Parcourir les films affichables avec chargement progressif au défilement, ou filtrer par titre, sélectionner un film, puis afficher les films similaires. La liste charge 100 titres à la fois et limite les éléments rendus à la zone visible. Les requêtes précédentes sont annulées lors d’un changement de recherche, et les échecs peuvent être réessayés sans perdre les résultats déjà chargés. L’API `/api/movies` retourne `movies`, `total`, `offset` et `limit` ; sa limite maximale est 1 000 par page.
+2. **Recommandations** — chercher un titre, choisir un film dans la liste, puis afficher les films similaires. La liste charge 100 titres à la fois ; « Afficher plus » charge les suivants. Une nouvelle recherche annule la précédente, et un échec peut être réessayé. L’API `/api/movies` retourne `movies`, `total`, `offset` et `limit` ; sa limite maximale est 1 000 par page.
 3. **Analyse** — consulter les chiffres du catalogue, la distribution des notes et les films les plus notés.
 
 ## Sprints et suivi
@@ -93,6 +93,6 @@ python -m unittest discover -s tests -p 'test_*.py'
 python tests/smoke.py http://127.0.0.1:8765
 ```
 
-Le test HTTP parcourt tous les films affichables, contrôle les demi-étoiles, les titres récents, les filtres, les recommandations et OpenAPI.
+Le test HTTP parcourt tous les films affichables, contrôle les demi-étoiles, les titres récents, les recommandations et OpenAPI.
 
-Les titres dont le nom affiché commence par un chiffre sont masqués dans le catalogue, les classements et les suggestions, à la demande de l’utilisateur. Les 87 585 titres originaux restent dans les fichiers locaux et dans le protocole scientifique. Le compteur « Films » de l’interface utilise `visible_movies` ; `movies` dans les statistiques reste le nombre de titres de la source. Les contrôles de genre et de décennie ont été retirés de l’interface des recommandations.
+Les titres dont le nom affiché commence par un chiffre sont masqués dans le catalogue, les classements et les suggestions, à la demande de l’utilisateur. Les 87 585 titres originaux restent dans les fichiers locaux et dans le protocole scientifique. Le compteur « Films » de l’interface utilise `visible_movies` ; `movies` dans les statistiques reste le nombre de titres de la source.
